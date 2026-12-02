@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Warehouse Network Lab | Zagros Saeedi</title>
+  <meta name="description" content="Home lab: warehouse network on pfSense and Cisco IOS, VLAN table, firewall rule rationale, and switch hardening for corp.contoso.local.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f3f0e8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141513" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231a3d52'/%3E%3Cpath d='M7 9h18M7 23h18M23 9 9 23' stroke='%23f3f0e8' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-top">
+      <p class="kicker"><a href="../index.html">Zagros Saeedi</a> · Toronto, Ontario</p>
+      <div id="theme-slot"></div>
+    </div>
+  </header>
+  <nav class="site-nav" aria-label="Page sections">
+    <div class="wrap">
+      <ul>
+        <li><a href="../index.html">Portfolio</a></li>
+        <li><a href="../index.html#projects">Projects</a></li>
+        <li><a href="#topology">Topology</a></li>
+        <li><a href="#vlans">VLANs</a></li>
+        <li><a href="#firewall">Firewall</a></li>
+        <li><a href="#switches">Switches</a></li>
+        <li><a href="../index.html#contact">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+  <main id="content">
+    <article class="wrap project">
+      <p class="back-link"><a href="../index.html#projects">All projects</a></p>
+      <h1>Warehouse Network Lab</h1>
+      <p class="disclaimer">Home lab. Fictional organization; no production systems.</p>
+      <p class="lede">I designed a small distribution warehouse on <code>corp.contoso.local</code>: an office, a warehouse floor, loading docks, and a server room. pfSense is the edge. A Layer 3 core routes between VLANs. An access switch sits in each area.</p>
+      <p>Repository: <a href="https://github.com/CyberZag/warehouse-network-lab">github.com/CyberZag/warehouse-network-lab</a></p>
+
+      <section id="topology" aria-labelledby="topology-heading">
+        <h2 id="topology-heading">Topology</h2>
+        <figure class="diagram">
+          <figcaption>Edge firewall, Layer 3 core, and one access switch per area. The server VLAN stays on the core. The DMZ hangs off the firewall.</figcaption>
+          <div class="topo">
+            <p class="node"><strong>pfSense fw01</strong><span>Edge, OpenVPN, DMZ</span></p>
+            <p class="node"><strong>core01</strong><span>Layer 3, server VLAN</span></p>
+            <p class="node"><strong>sw-office</strong><span>Office access</span></p>
+            <p class="node"><strong>sw-floor</strong><span>Floor access</span></p>
+            <p class="node"><strong>sw-dock</strong><span>Dock access</span></p>
+          </div>
+        </figure>
+        <p>Transit between the firewall and the core is <code>10.20.1.0/30</code>. The VPN pool is <code>10.200.0.0/24</code>, outside <code>10.20.0.0/16</code>. Active Directory, DNS, and DHCP run on <code>dc01</code>. File shares are on <code>file01</code>. Syslog is on <code>log01</code>. 802.1X against NPS is written up and left out of the base switch paste, because turning it on badly locks the switches.</p>
+      </section>
+
+      <section id="vlans" aria-labelledby="vlans-heading">
+        <h2 id="vlans-heading">VLAN table</h2>
+        <p>Every client and server VLAN is a /24. The third octet matches the VLAN number. DHCP for the client VLANs comes from <code>dc01</code>. Gateways are the core, except the DMZ, whose gateway is on the firewall.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>VLAN</th><th>Name</th><th>Subnet</th><th>Gateway</th><th>Purpose</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>10</td><td>Management</td><td>10.20.10.0/24</td><td>10.20.10.1</td><td>Switches and APs. No DHCP</td></tr>
+              <tr><td>20</td><td>Servers</td><td>10.20.20.0/24</td><td>10.20.20.1</td><td>DC, files, logs, NVR, PBX. Core only</td></tr>
+              <tr><td>30</td><td>Office</td><td>10.20.30.0/24</td><td>10.20.30.1</td><td>Office and dock PCs</td></tr>
+              <tr><td>40</td><td>Scanners</td><td>10.20.40.0/24</td><td>10.20.40.1</td><td>Handhelds</td></tr>
+              <tr><td>50</td><td>Corp Wi-Fi</td><td>10.20.50.0/24</td><td>10.20.50.1</td><td>Staff laptops</td></tr>
+              <tr><td>60</td><td>Guest</td><td>10.20.60.0/24</td><td>10.20.60.1</td><td>Guest Wi-Fi, public DNS</td></tr>
+              <tr><td>70</td><td>Cameras</td><td>10.20.70.0/24</td><td>10.20.70.1</td><td>CCTV. No internet</td></tr>
+              <tr><td>80</td><td>Printers</td><td>10.20.80.0/24</td><td>10.20.80.1</td><td>Printers and label printers</td></tr>
+              <tr><td>90</td><td>Voice</td><td>10.20.90.0/24</td><td>10.20.90.1</td><td>Phones</td></tr>
+              <tr><td>100</td><td>DMZ</td><td>10.20.100.0/24</td><td>10.20.100.1 on fw01</td><td>Optional portal. Not on the core</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Staff PCs and dock PCs share the office VLAN because they use the same file share and the same identity. Scanners are their own VLAN: warehouse app and a label printer, not the domain, the cameras, or the internet. The trunk allow-list does not include VLAN 20, so a floor switch cannot extend the server VLAN. Guest can reach the internet and nothing inside. Cameras can reach the recorder and NTP, and they cannot reach the internet.</p>
+      </section>
+
+      <section id="firewall" aria-labelledby="firewall-heading">
+        <h2 id="firewall-heading">Firewall rule rationale</h2>
+        <p>East-west rules live on the core, because office-to-scanner traffic turns around there and never reaches pfSense. North-south rules live on pfSense. Guest, scanner, and camera subnets are also rejected on the firewall so a missing core ACL does not become an outbound path. The default is deny. Internet access is an explicit permit only for office, corporate Wi-Fi, servers, and guest.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Rule</th><th>Why it exists</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Reject guest sources to RFC 1918, then pass guest to any</td><td>Visitors get internet. They do not get the warehouse. Reject, so the lab log shows the test.</td></tr>
+              <tr><td>Reject scanner sources on the WAN path</td><td>A scanner has no business on the internet. The core already denies it. This is the second copy.</td></tr>
+              <tr><td>Reject camera sources on the WAN path</td><td>Footage stays on the NVR.</td></tr>
+              <tr><td>Pass office, corporate Wi-Fi, and servers to the internet</td><td>People browse. Servers patch and resolve external names.</td></tr>
+              <tr><td>Reject everyone except <code>admin01</code> toward the management subnet</td><td>The firewall should not become a back door onto the switches.</td></tr>
+              <tr><td>DMZ may start outbound, and may not start inbound to <code>10.20.0.0/16</code></td><td>A lab portal can fetch updates. It cannot open a session to the DC.</td></tr>
+              <tr><td>WAN inbound is deny, plus UDP 1194 for OpenVPN</td><td>The firewall UI and RDP are not published.</td></tr>
+              <tr><td>VPN clients may reach servers, the office VLAN, and printers</td><td>Remote work in this lab is IT and office work, not the floor network or the switches.</td></tr>
+              <tr><td>Split tunnel</td><td>The home PC keeps its own internet. The tunnel has no route to the guest VLAN.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="switches" aria-labelledby="switches-heading">
+        <h2 id="switches-heading">Switch hardening</h2>
+        <ul>
+          <li>Port security on PC, phone, printer, and camera ports, with <code>restrict</code> so a violation drops the extra MAC and logs it. AP trunks do not get port security, because an AP bridges every client MAC.</li>
+          <li>DHCP snooping on client VLANs 30, 40, 50, 60, 70, 80, and 90. Uplinks toward the core are trusted, and on the core the port <code>dc01</code> uses is trusted. VLANs 10 and 20 are not snooped. Those hosts are static.</li>
+          <li>Dynamic ARP inspection on the same client VLANs, trusted on the same uplinks. Cameras and printers take a DHCP reservation so they have a binding.</li>
+          <li>BPDU guard and PortFast on access ports only. Trunks and AP trunks do not get BPDU guard. Err-disabled ports are not auto-recovered.</li>
+          <li>Unused ports shut, in access VLAN 999. Native VLAN on trunks is 999, with no SVI, and VLAN 1 is not used.</li>
+          <li>SSH only, from the admin host <code>10.20.30.10</code>, not from a normal staff PC. Switch logs go to <code>log01</code> at informational and above so ACL denies and snooping drops are not hidden.</li>
+        </ul>
+        <p>Example IOS for the core and for <code>sw-office</code>, <code>sw-floor</code>, and <code>sw-dock</code> is in the repository, along with the pfSense checklist and a troubleshooting runbook organized by symptom.</p>
+      </section>
+
+      <section id="repo" aria-labelledby="repo-heading">
+        <h2 id="repo-heading">Repository</h2>
+        <p><a href="https://github.com/CyberZag/warehouse-network-lab">https://github.com/CyberZag/warehouse-network-lab</a></p>
+      </section>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap"><p>Zagros Saeedi, North York, Toronto.</p></div>
+  </footer>
+  <script src="../theme.js"></script>
+</body>
+</html>

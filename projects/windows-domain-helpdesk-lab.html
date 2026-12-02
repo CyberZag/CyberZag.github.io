@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Windows Domain Help-Desk Lab | Zagros Saeedi</title>
+  <meta name="description" content="Home lab: corp.contoso.local, tiered admin OUs, AGDLP groups, delegated help desk, and Group Policy hardening.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f3f0e8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141513" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231a3d52'/%3E%3Cpath d='M7 9h18M7 23h18M23 9 9 23' stroke='%23f3f0e8' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-top">
+      <p class="kicker"><a href="../index.html">Zagros Saeedi</a> · Toronto, Ontario</p>
+      <div id="theme-slot"></div>
+    </div>
+  </header>
+  <nav class="site-nav" aria-label="Page sections">
+    <div class="wrap">
+      <ul>
+        <li><a href="../index.html">Portfolio</a></li>
+        <li><a href="../index.html#projects">Projects</a></li>
+        <li><a href="#directory">Directory</a></li>
+        <li><a href="#groups">AGDLP</a></li>
+        <li><a href="#gpo">Group Policy</a></li>
+        <li><a href="#hardening">Hardening</a></li>
+        <li><a href="../index.html#contact">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+  <main id="content">
+    <article class="wrap project">
+      <p class="back-link"><a href="../index.html#projects">All projects</a></p>
+      <h1>Windows Domain Help-Desk Lab</h1>
+      <p class="disclaimer">Home lab. Fictional organization; no production systems.</p>
+      <p class="lede">I built a single-forest directory, <code>corp.contoso.local</code> (NetBIOS <code>CORP</code>), for help-desk account work and for the hardening side of the same domain: tiered admins, delegated reset and unlock, and Group Policy.</p>
+      <p>The lab machines are the domain controller <code>dc01</code> and one Windows 11 client on the Toronto site. Ottawa exists in the directory so a second site has a place to land. Domain controllers stay in the built-in Domain Controllers container.</p>
+      <p>Repository: <a href="https://github.com/CyberZag/windows-domain-helpdesk-lab">github.com/CyberZag/windows-domain-helpdesk-lab</a></p>
+
+      <section id="directory" aria-labelledby="directory-heading">
+        <h2 id="directory-heading">OU tree</h2>
+        <p>Sites are TOR and OTT. Standard users, workstations, member servers, and disabled objects sit under the site. Admin accounts and service accounts are domain-wide, not under the site, so a help-desk ACL on a site OU cannot reset a domain controller or a tier 0 account.</p>
+        <pre class="diagram-text">corp.contoso.local
+└── OU=Corp
+    ├── OU=Admin
+    │   ├── OU=Tier0
+    │   │   ├── OU=Accounts
+    │   │   └── OU=Groups
+    │   ├── OU=Tier1
+    │   │   ├── OU=Accounts
+    │   │   └── OU=Groups
+    │   └── OU=Tier2
+    │       ├── OU=Accounts
+    │       └── OU=Groups
+    ├── OU=Service
+    │   ├── OU=gMSA
+    │   └── OU=Users
+    ├── OU=Groups
+    │   ├── OU=Roles
+    │   └── OU=Resources
+    └── OU=Sites
+        ├── OU=TOR
+        │   ├── OU=Users
+        │   │   ├── OU=Helpdesk
+        │   │   ├── OU=Finance
+        │   │   └── OU=Staff
+        │   ├── OU=Computers
+        │   │   └── OU=Workstations
+        │   ├── OU=Servers
+        │   └── OU=Disabled
+        └── OU=OTT
+            └── (same shape as TOR)</pre>
+        <p>Standard users are <code>i.surname</code>. Admin accounts for the same person use <code>.t0</code>, <code>.t1</code>, or <code>.t2</code>. Break-glass accounts are <code>bg-01</code> and a second account. Workstations are <code>SITE-WS###</code>. gMSA names start with <code>gmsa-</code>. A <code>svc-</code> user exists only when a gMSA will not work, and that account cannot log on interactively.</p>
+      </section>
+
+      <section id="tiers" aria-labelledby="tiers-heading">
+        <h2 id="tiers-heading">Tiers</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Tier</th><th>May administer</th><th>Must not be used for</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>0</td><td>Domain controllers, the Admin OU, domain Group Policy, the directory</td><td>Email, the workstation, a file share</td></tr>
+              <tr><td>1</td><td>Member servers</td><td>Domain controllers, daily workstation logon</td></tr>
+              <tr><td>2</td><td>Workstations and standard user support</td><td>Domain controllers, member-server admin rights</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The daily account is never the admin account. Help desk is <code>Role-ServiceDesk</code>, made of tier 2 admin accounts. Password reset, <code>pwdLastSet</code>, and <code>lockoutTime</code> are delegated on the site user OUs only. <code>Grant-LabOuDelegation.ps1</code> refuses the Admin, Service, and Tier0 OUs. Help desk is not in Domain Admins.</p>
+      </section>
+
+      <section id="groups" aria-labelledby="groups-heading">
+        <h2 id="groups-heading">AGDLP</h2>
+        <p>People go in global <code>Role-*</code> groups. Those groups go in domain-local <code>Res-*</code> groups. Resource groups are what appear on the share, the printer, and the Finance app placeholder. A user is not placed directly on an NTFS ACL. This forest is one domain, so there are no universal groups. <code>New-LabUser.ps1</code> adds a new hire only to the department role group.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Accounts</th><th>Global role</th><th>Domain local resource</th><th>Right</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Helpdesk users</td><td><code>Role-Helpdesk</code></td><td><code>Res-Share-Company-Modify</code></td><td>Modify on <code>\\dc01\Company</code></td></tr>
+              <tr><td>Helpdesk users</td><td><code>Role-Helpdesk</code></td><td><code>Res-Print-LabPrinter-Print</code></td><td>Print on <code>\\dc01\LabPrinter</code></td></tr>
+              <tr><td>Finance users</td><td><code>Role-Finance</code></td><td><code>Res-Share-Company-Read</code></td><td>Read on <code>\\dc01\Company</code></td></tr>
+              <tr><td>Finance users</td><td><code>Role-Finance</code></td><td><code>Res-App-Finance-User</code></td><td>Use of the Finance app placeholder</td></tr>
+              <tr><td>Staff</td><td><code>Role-Staff</code></td><td><code>Res-Share-Company-Read</code></td><td>Read on <code>\\dc01\Company</code></td></tr>
+              <tr><td>Tier 2 help desk</td><td><code>Role-ServiceDesk</code></td><td>No share right from this group</td><td>ACL on the site user OUs only</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><code>Role-ServiceDesk</code> is also a member of <code>Role-Tier2-Admins</code>, so the admin password policy and the tier 2 GPOs apply to help-desk operators.</p>
+      </section>
+
+      <section id="gpo" aria-labelledby="gpo-heading">
+        <h2 id="gpo-heading">Group Policy</h2>
+        <p>Each policy is linked to the smallest OU that should get it. The domain password policy stays on the domain root. Admin passwords use the fine-grained policy <code>PSO-Admins</code>, not a second domain policy.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Linked to</th><th>Purpose</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Lab-Password-Policy</td><td>Domain root, enforced</td><td>Length 14, complexity, history 24, max age 90 days, lockout 5 in a 15-minute window</td></tr>
+              <tr><td>Lab-Admin-PSO</td><td>PSO on the three tier admin role groups</td><td>Length 16, max age 60 days, for admin accounts</td></tr>
+              <tr><td>Lab-Drive-Map-TOR</td><td>TOR Users</td><td>Map <code>\\dc01\Company</code> to S:</td></tr>
+              <tr><td>Lab-Home-Drive-TOR</td><td>TOR Users</td><td>Map the home folder to H:</td></tr>
+              <tr><td>Lab-Printer-TOR</td><td>TOR Users</td><td>Deploy <code>\\dc01\LabPrinter</code></td></tr>
+              <tr><td>Lab-Desktop-Lockdown</td><td>Site user OUs, not Admin</td><td>Prohibit Control Panel and PC settings</td></tr>
+              <tr><td>Lab-Screen-Lock</td><td>Site user OUs</td><td>Screen saver, password on resume, 600 seconds</td></tr>
+              <tr><td>Lab-Windows-Update</td><td>Site workstations</td><td>Scheduled automatic updates</td></tr>
+              <tr><td>Lab-Firewall-Baseline</td><td>Site computers</td><td>Domain profile on, inbound default block</td></tr>
+              <tr><td>Lab-Name-Resolution</td><td>Site computers</td><td>Turn off LLMNR and NetBIOS over TCP/IP</td></tr>
+              <tr><td>Lab-Audit-Policy</td><td>Domain root</td><td>Advanced audit for logon, lockout, account management, directory changes, privilege use</td></tr>
+              <tr><td>Lab-LAPS</td><td>Workstation OUs, not domain controllers</td><td>Windows LAPS, unique local admin password, length 14 or more</td></tr>
+              <tr><td>Lab-Security-Baseline</td><td>Workstations, and a separate copy or filter for servers</td><td>Local admin restriction, guest disabled, anonymous SID translation disabled</td></tr>
+              <tr><td>Lab-Tier0-Logon</td><td>Tier0 and Domain Controllers</td><td>Deny tier 1 and tier 2 logon on domain controllers</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="hardening" aria-labelledby="hardening-heading">
+        <h2 id="hardening-heading">Hardening</h2>
+        <ul>
+          <li>Tier 0 and tier 1 admin accounts go in Protected Users. Break-glass accounts do not, so they can still sign in when Kerberos is the thing that is broken. Standard users do not go in Protected Users.</li>
+          <li>Kerberos encryption is AES128 and AES256. RC4 is off. LAN Manager authentication level is 5: NTLMv2 only, refuse LM and NTLM. LAN Manager hashes are not stored.</li>
+          <li>Services use a gMSA. A leftover <code>svc-</code> account is AES only, is not in a privileged group, and cannot log on interactively.</li>
+          <li>Events I would forward, if a collector is added, include 4624, 4625, 4648, 4672, 4720, 4728, 4732, 4740, 4768, 4769, 4771, 4776, and 5136. This lab write-up does not claim a collector is running.</li>
+        </ul>
+        <p>The same design is what I use when I talk through Kerberoasting, password spraying, and standing privilege: gMSA instead of a crackable service password, lockout and separate admin names, and help-desk rights that stop at reset, <code>pwdLastSet</code>, and <code>lockoutTime</code> on the site user OUs.</p>
+        <p>Joiner, mover, and leaver, plus the help-desk tickets, are PowerShell and written tickets in the repository: onboarding into <code>Role-Helpdesk</code>, <code>Role-Finance</code>, or <code>Role-Staff</code> only, password reset with change at next logon, and unlock.</p>
+      </section>
+
+      <section id="repo" aria-labelledby="repo-heading">
+        <h2 id="repo-heading">Repository</h2>
+        <p><a href="https://github.com/CyberZag/windows-domain-helpdesk-lab">https://github.com/CyberZag/windows-domain-helpdesk-lab</a></p>
+      </section>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap"><p>Zagros Saeedi, North York, Toronto.</p></div>
+  </footer>
+  <script src="../theme.js"></script>
+</body>
+</html>
