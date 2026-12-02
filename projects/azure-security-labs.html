@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Azure Security Labs | Zagros Saeedi</title>
+  <meta name="description" content="Home labs by Zagros Saeedi: Entra ID review, Microsoft Sentinel KQL detections, and an activity-log review. Mock mode on fictional data.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f3f0e8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141513" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231a3d52'/%3E%3Cpath d='M7 9h18M7 23h18M23 9 9 23' stroke='%23f3f0e8' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-top">
+      <p class="kicker"><a href="../index.html">Zagros Saeedi</a> · North York, Toronto</p>
+      <div id="theme-slot"></div>
+    </div>
+  </header>
+  <nav class="site-nav" aria-label="Page sections">
+    <div class="wrap">
+      <ul>
+        <li><a href="../index.html">Portfolio</a></li>
+        <li><a href="../index.html#projects">Projects</a></li>
+        <li><a href="#problem">Scenario</a></li>
+        <li><a href="#topology">How it is built</a></li>
+        <li><a href="#steps">Steps</a></li>
+        <li><a href="#security">Hardening</a></li>
+        <li><a href="../index.html#contact">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+  <main id="content">
+    <article class="wrap project">
+      <p class="back-link"><a href="../index.html#projects">All projects</a></p>
+      <h1>Azure Security Labs</h1>
+      <p class="lede">Home lab. I built three Azure and Microsoft Entra ID labs in Python and KQL. They run in mock mode on fictional data. They have not been run against a production tenant.</p>
+      <p>Repository: <a href="https://github.com/CyberZag/azure-security-labs">github.com/CyberZag/azure-security-labs</a></p>
+
+      <section id="problem" aria-labelledby="problem-heading">
+        <h2 id="problem-heading">Scenario</h2>
+        <p>I wanted hands-on practice in identity review, detection writing, and activity-log review without using a live directory. The labs use a fictional tenant, contoso.com, and a mock mode so they run with no Azure credentials.</p>
+      </section>
+
+      <section id="topology" aria-labelledby="topology-heading">
+        <h2 id="topology-heading">How the labs fit together</h2>
+        <figure class="diagram">
+          <figcaption>Mock mode only. Fictional identities, then three labs.</figcaption>
+          <div class="topo">
+            <p class="node"><strong>Fictional directory</strong><span>contoso.com, mock data</span></p>
+            <p class="node"><strong>Lab 01</strong><span>Entra ID review in Python</span></p>
+            <p class="node"><strong>Lab 02</strong><span>KQL detections for Microsoft Sentinel</span></p>
+            <p class="node"><strong>Lab 03</strong><span>Activity-log review in Python</span></p>
+          </div>
+        </figure>
+      </section>
+
+      <section id="tools" aria-labelledby="tools-heading">
+        <h2 id="tools-heading">Tools and technologies</h2>
+        <ul>
+          <li>Python</li>
+          <li>KQL</li>
+          <li>Microsoft Entra ID</li>
+          <li>Microsoft Sentinel</li>
+          <li>Microsoft Graph, as the API the Entra lab is written against</li>
+          <li>Azure activity logs, read by the third lab</li>
+        </ul>
+      </section>
+
+      <section id="steps" aria-labelledby="steps-heading">
+        <h2 id="steps-heading">What the lab covers</h2>
+        <ol>
+          <li>Built an Entra ID review in Python. In mock mode it checks accounts without MFA registration, accounts with no sign-in for 90 days, guest accounts that need review, Global Administrator assignments, and service principals with high-privilege Microsoft Graph permissions.</li>
+          <li>Wrote KQL detection rules for Microsoft Sentinel and mapped them to the MITRE ATT&amp;CK techniques named in the repository, including T1110 and T1539.</li>
+          <li>Built an activity-log review in Python that reads a log for suspicious changes.</li>
+          <li>Ran the tools in mock mode on the fictional data. I have not run them against a production tenant.</li>
+        </ol>
+        <p>The 90-day figure is the stale-account check inside the lab. It is not a count from a real directory.</p>
+      </section>
+
+      <section id="skills" aria-labelledby="skills-heading">
+        <h2 id="skills-heading">Skills this lab shows</h2>
+        <ul>
+          <li>Identity and access management in Microsoft Entra ID</li>
+          <li>Least privilege, including how an app registration should be scoped</li>
+          <li>Security automation in Python and KQL</li>
+          <li>Detection writing for Microsoft Sentinel</li>
+          <li>Reading an Azure activity log</li>
+        </ul>
+      </section>
+
+      <section id="security" aria-labelledby="security-heading">
+        <h2 id="security-heading">Security and hardening</h2>
+        <ul>
+          <li>Mock mode and fictional contoso.com identities. No production tenant, no real customer data.</li>
+          <li>The Entra lab treats high-privilege Graph permissions and Global Administrator assignments as items to review.</li>
+          <li>A real run, if one were ever authorized, would use an app registration with the least privilege the calls need, and would not store a tenant ID, client ID, client secret, or token in the repository.</li>
+          <li>Findings in mock mode are lab output. They are not a report on a live environment.</li>
+        </ul>
+      </section>
+
+      <section id="evidence" aria-labelledby="evidence-heading">
+        <h2 id="evidence-heading">Evidence</h2>
+        <div class="evidence">
+          <p class="evidence-kicker">Add here</p>
+          <p>Screenshot or command output from a mock run: the Entra review, a KQL detection, or the activity-log review.</p>
+        </div>
+      </section>
+
+      <section id="repo" aria-labelledby="repo-heading">
+        <h2 id="repo-heading">Repository</h2>
+        <p><a href="https://github.com/CyberZag/azure-security-labs">https://github.com/CyberZag/azure-security-labs</a></p>
+      </section>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Zagros Saeedi, North York, Toronto.</p>
+    </div>
+  </footer>
+  <script src="../theme.js"></script>
+</body>
+</html>

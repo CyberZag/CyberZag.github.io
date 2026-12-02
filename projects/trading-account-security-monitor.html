@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trading Account Security Monitor | Zagros Saeedi</title>
+  <meta name="description" content="Python home lab by Zagros Saeedi: five account-security detections on synthetic data, case notes, and a Streamlit dashboard. Not a live monitor.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f3f0e8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141513" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231a3d52'/%3E%3Cpath d='M7 9h18M7 23h18M23 9 9 23' stroke='%23f3f0e8' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-top">
+      <p class="kicker"><a href="../index.html">Zagros Saeedi</a> · North York, Toronto</p>
+      <div id="theme-slot"></div>
+    </div>
+  </header>
+  <nav class="site-nav" aria-label="Page sections">
+    <div class="wrap">
+      <ul>
+        <li><a href="../index.html">Portfolio</a></li>
+        <li><a href="../index.html#projects">Projects</a></li>
+        <li><a href="#problem">Scenario</a></li>
+        <li><a href="#topology">Pipeline</a></li>
+        <li><a href="#steps">Detections</a></li>
+        <li><a href="#security">Limits</a></li>
+        <li><a href="../index.html#contact">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+  <main id="content">
+    <article class="wrap project">
+      <p class="back-link"><a href="../index.html#projects">All projects</a></p>
+      <h1>Trading Account Security Monitor</h1>
+      <p class="lede">Home lab. I built a Python lab that runs five account-security detections over fabricated sign-in, authentication, order, and account-change events, groups the alerts into cases, and shows them on a Streamlit dashboard.</p>
+      <p>This lab is not my trading. I trade my own account separately, and that work is backtesting, a written decision log, and hard risk limits. This project does not connect to a broker or to any live account. It is not a live monitor and it is not a trading product.</p>
+      <p>Repository: <a href="https://github.com/CyberZag/trading-account-security-monitor">github.com/CyberZag/trading-account-security-monitor</a></p>
+
+      <section id="problem" aria-labelledby="problem-heading">
+        <h2 id="problem-heading">Scenario</h2>
+        <p>Account takeover has a shape: a sign-in that does not fit, a burst of failed checks, a sensitive change, or orders that do not fit the recent pattern. I built detections for those patterns on synthetic data, then grouped related alerts into a case with a written note.</p>
+        <p>I used trading accounts as the setting because I know how orders and account changes look. The detections themselves are general account-takeover patterns.</p>
+      </section>
+
+      <section id="topology" aria-labelledby="topology-heading">
+        <h2 id="topology-heading">Pipeline</h2>
+        <figure class="diagram">
+          <figcaption>Synthetic data only. Nothing in this path connects to a broker.</figcaption>
+          <div class="topo">
+            <p class="node"><strong>Generator</strong><span>Seeded synthetic events</span></p>
+            <p class="node"><strong>Five rules</strong><span>Account-security detections</span></p>
+            <p class="node"><strong>Cases</strong><span>Related alerts grouped together</span></p>
+            <p class="node"><strong>Case notes</strong><span>Markdown, with a next check</span></p>
+            <p class="node"><strong>Dashboard</strong><span>Streamlit: queue, timeline, coverage</span></p>
+          </div>
+        </figure>
+      </section>
+
+      <section id="tools" aria-labelledby="tools-heading">
+        <h2 id="tools-heading">Tools and technologies</h2>
+        <ul>
+          <li>Python</li>
+          <li>Pydantic schemas that mark every event synthetic and require a UTC timestamp</li>
+          <li>Streamlit</li>
+          <li>pytest for the rule, correlation, and pipeline tests in the repository</li>
+        </ul>
+      </section>
+
+      <section id="steps" aria-labelledby="steps-heading">
+        <h2 id="steps-heading">What the five detections cover</h2>
+        <ol>
+          <li>Built a seeded generator for synthetic sign-in, authentication, order, and account-change events.</li>
+          <li>Wrote an impossible-travel rule for sign-ins that are far apart at a speed the lab treats as impossible.</li>
+          <li>Wrote an MFA-fatigue rule for repeated push denials or timeouts followed by a successful login.</li>
+          <li>Wrote a risky-account-change rule for a sensitive account change after a flagged login.</li>
+          <li>Wrote a cancel-ratio rule for a short window whose cancel ratio sits well above that account's recent baseline.</li>
+          <li>Wrote an after-hours rule for several large orders close together outside the weekday session.</li>
+          <li>Grouped same-account alerts into cases, wrote a Markdown note for each case, and built the Streamlit dashboard with an alert queue, a case timeline, and detection coverage.</li>
+        </ol>
+      </section>
+
+      <section id="skills" aria-labelledby="skills-heading">
+        <h2 id="skills-heading">Skills this lab shows</h2>
+        <ul>
+          <li>Detection engineering on synthetic account events</li>
+          <li>Turning related alerts into a case with a written next check</li>
+          <li>Python, including tests for the rules and the pipeline</li>
+          <li>A small dashboard for the queue and the timeline</li>
+        </ul>
+      </section>
+
+      <section id="security" aria-labelledby="security-heading">
+        <h2 id="security-heading">Security and limits</h2>
+        <ul>
+          <li>Every event is synthetic. The lab does not connect to a broker, a live account, or a real customer.</li>
+          <li>Case notes recommend a next check in text. The program does not lock an account, disable a key, or send a response.</li>
+          <li>The distance rule uses coordinates on the synthetic event. It does not geolocate IP addresses, and it does not detect a VPN or a proxy.</li>
+          <li>Thresholds are the lab defaults in the code. They are starting values on synthetic data.</li>
+        </ul>
+      </section>
+
+      <section id="evidence" aria-labelledby="evidence-heading">
+        <h2 id="evidence-heading">Evidence</h2>
+        <p>The repository already holds demo screenshots and a pipeline log under <a href="https://github.com/CyberZag/trading-account-security-monitor/tree/main/evidence">evidence/</a>. Paste one of those here if it should also sit on this page.</p>
+        <div class="evidence">
+          <p class="evidence-kicker">Add here</p>
+          <p>Screenshot of the dashboard or the pipeline log.</p>
+        </div>
+      </section>
+
+      <section id="repo" aria-labelledby="repo-heading">
+        <h2 id="repo-heading">Repository</h2>
+        <p><a href="https://github.com/CyberZag/trading-account-security-monitor">https://github.com/CyberZag/trading-account-security-monitor</a></p>
+      </section>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Zagros Saeedi, North York, Toronto.</p>
+    </div>
+  </footer>
+  <script src="../theme.js"></script>
+</body>
+</html>

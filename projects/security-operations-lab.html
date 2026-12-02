@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security Operations Lab | Zagros Saeedi</title>
+  <meta name="description" content="Home lab by Zagros Saeedi: isolated virtual lab for alert triage, automated phishing detections, OSINT, hardening, and incident-response playbooks.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f3f0e8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141513" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231a3d52'/%3E%3Cpath d='M7 9h18M7 23h18M23 9 9 23' stroke='%23f3f0e8' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-top">
+      <p class="kicker"><a href="../index.html">Zagros Saeedi</a> · North York, Toronto</p>
+      <div id="theme-slot"></div>
+    </div>
+  </header>
+  <nav class="site-nav" aria-label="Page sections">
+    <div class="wrap">
+      <ul>
+        <li><a href="../index.html">Portfolio</a></li>
+        <li><a href="../index.html#projects">Projects</a></li>
+        <li><a href="#problem">Scenario</a></li>
+        <li><a href="#topology">Topology</a></li>
+        <li><a href="#steps">Steps</a></li>
+        <li><a href="#security">Hardening</a></li>
+        <li><a href="../index.html#contact">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+  <main id="content">
+    <article class="wrap project">
+      <p class="back-link"><a href="../index.html#projects">All projects</a></p>
+      <h1>Security Operations Lab</h1>
+      <p class="lede">Home lab. I built an isolated virtual lab and worked through alert triage, automated phishing detections, OSINT, hardening, and incident-response playbooks.</p>
+      <p>Repository: <a href="https://github.com/CyberZag/security-operations-lab">github.com/CyberZag/security-operations-lab</a></p>
+
+      <section id="problem" aria-labelledby="problem-heading">
+        <h2 id="problem-heading">Scenario</h2>
+        <p>The work is the path from an alert to a written decision. I built a lab where I can take an alert, decide what it is, check the related system, and record the next step in a playbook. The lab stays isolated from any network I do not control.</p>
+        <p>This is practice for a security engineering internship and for junior security-support work. It is home-lab work, not a production security operation.</p>
+      </section>
+
+      <section id="topology" aria-labelledby="topology-heading">
+        <h2 id="topology-heading">Topology</h2>
+        <figure class="diagram">
+          <figcaption>Isolated lab. Three virtual machines, kept off other networks.</figcaption>
+          <div class="topo-stack wide">
+            <p class="node"><strong>Attacker VM</strong><span>Isolated. Lab traffic only, so detections have activity to triage.</span></p>
+            <p class="node"><strong>Target</strong><span>System the detections and triage notes refer to.</span></p>
+            <p class="node"><strong>Server</strong><span>Lab server, hardened, with the playbooks written against it.</span></p>
+          </div>
+        </figure>
+        <p>The attacker virtual machine is there so the lab can produce activity for the detections. I do not use it against systems outside this lab.</p>
+      </section>
+
+      <section id="tools" aria-labelledby="tools-heading">
+        <h2 id="tools-heading">Tools and technologies</h2>
+        <ul>
+          <li>An isolated virtual lab with an attacker system, a target, and a server</li>
+          <li>Automated phishing detections I built for the lab</li>
+          <li>OSINT used as part of the lab work</li>
+          <li>Written incident-response playbooks</li>
+        </ul>
+      </section>
+
+      <section id="steps" aria-labelledby="steps-heading">
+        <h2 id="steps-heading">What the lab covers</h2>
+        <ol>
+          <li>Built the isolated virtual lab and separated the attacker, target, and server from networks outside the lab.</li>
+          <li>Hardened the lab systems and recorded the secure configuration.</li>
+          <li>Built automated detections for phishing.</li>
+          <li>Triaged the alerts the lab produced and wrote down the decision for each one I worked.</li>
+          <li>Used open-source information where the lab scenario called for it.</li>
+          <li>Wrote incident-response playbooks that say what to check and what to record.</li>
+        </ol>
+      </section>
+
+      <section id="skills" aria-labelledby="skills-heading">
+        <h2 id="skills-heading">Skills this lab shows</h2>
+        <ul>
+          <li>Alert triage</li>
+          <li>Detection engineering for phishing, in a lab</li>
+          <li>OSINT as a lab task</li>
+          <li>Hardening and secure configuration</li>
+          <li>Incident-response documentation</li>
+        </ul>
+      </section>
+
+      <section id="security" aria-labelledby="security-heading">
+        <h2 id="security-heading">Security and hardening</h2>
+        <ul>
+          <li>The attacker, target, and server stay on the isolated lab network.</li>
+          <li>Hardening is applied to the lab systems and written down with the configuration.</li>
+          <li>The playbooks cover how to triage and what to record. They do not describe a production incident.</li>
+          <li>No result counts are listed here. Screenshots and command output belong in the evidence spot below.</li>
+        </ul>
+      </section>
+
+      <section id="evidence" aria-labelledby="evidence-heading">
+        <h2 id="evidence-heading">Evidence</h2>
+        <div class="evidence">
+          <p class="evidence-kicker">Add here</p>
+          <p>Screenshot or command output from this lab: the isolated lab, a detection, a triage note, or a page of a playbook.</p>
+        </div>
+      </section>
+
+      <section id="repo" aria-labelledby="repo-heading">
+        <h2 id="repo-heading">Repository</h2>
+        <p><a href="https://github.com/CyberZag/security-operations-lab">https://github.com/CyberZag/security-operations-lab</a></p>
+      </section>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Zagros Saeedi, North York, Toronto.</p>
+    </div>
+  </footer>
+  <script src="../theme.js"></script>
+</body>
+</html>

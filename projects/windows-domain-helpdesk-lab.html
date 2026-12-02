@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Windows Domain Help-Desk Lab | Zagros Saeedi</title>
+  <meta name="description" content="Home lab by Zagros Saeedi: Active Directory help desk with PowerShell onboarding, password resets, account unlocks, Group Policy, and ticket write-ups.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f3f0e8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141513" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231a3d52'/%3E%3Cpath d='M7 9h18M7 23h18M23 9 9 23' stroke='%23f3f0e8' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-top">
+      <p class="kicker"><a href="../index.html">Zagros Saeedi</a> · North York, Toronto</p>
+      <div id="theme-slot"></div>
+    </div>
+  </header>
+  <nav class="site-nav" aria-label="Page sections">
+    <div class="wrap">
+      <ul>
+        <li><a href="../index.html">Portfolio</a></li>
+        <li><a href="../index.html#projects">Projects</a></li>
+        <li><a href="#problem">Scenario</a></li>
+        <li><a href="#topology">Topology</a></li>
+        <li><a href="#steps">Steps</a></li>
+        <li><a href="#security">Hardening</a></li>
+        <li><a href="../index.html#contact">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+  <main id="content">
+    <article class="wrap project">
+      <p class="back-link"><a href="../index.html#projects">All projects</a></p>
+      <h1>Windows Domain Help-Desk Lab</h1>
+      <p class="lede">Home lab. I built a Windows Server and Active Directory lab for help-desk work: PowerShell user onboarding, password resets, account unlocks, Group Policy, and ticket write-ups.</p>
+      <p>Repository: <a href="https://github.com/CyberZag/windows-domain-helpdesk-lab">github.com/CyberZag/windows-domain-helpdesk-lab</a></p>
+
+      <section id="problem" aria-labelledby="problem-heading">
+        <h2 id="problem-heading">Scenario</h2>
+        <p>A help desk spends its day on accounts and configuration: a new user, a forgotten password, a locked account, and a Group Policy setting that did not apply. I built a domain lab so I could do that work and write each task up as a ticket someone else can follow.</p>
+      </section>
+
+      <section id="topology" aria-labelledby="topology-heading">
+        <h2 id="topology-heading">Topology</h2>
+        <figure class="diagram">
+          <figcaption>Lab domain. The server holds Active Directory and Group Policy. PowerShell and the ticket notes sit beside the client work.</figcaption>
+          <div class="topo">
+            <p class="node"><strong>Windows Server</strong><span>Active Directory and Group Policy</span></p>
+            <p class="node"><strong>Lab client</strong><span>The workstation the help-desk tasks are checked from</span></p>
+            <p class="node"><strong>PowerShell</strong><span>Onboarding, password reset, account unlock</span></p>
+            <p class="node"><strong>Ticket write-ups</strong><span>What was reported, what I checked, and how I confirmed it</span></p>
+          </div>
+        </figure>
+      </section>
+
+      <section id="tools" aria-labelledby="tools-heading">
+        <h2 id="tools-heading">Tools and technologies</h2>
+        <ul>
+          <li>Windows Server</li>
+          <li>Active Directory</li>
+          <li>Group Policy</li>
+          <li>PowerShell</li>
+          <li>Written tickets</li>
+        </ul>
+      </section>
+
+      <section id="steps" aria-labelledby="steps-heading">
+        <h2 id="steps-heading">What the lab covers</h2>
+        <ol>
+          <li>Built the Windows domain lab and configured Active Directory for help-desk practice.</li>
+          <li>Configured Group Policy in the lab and checked that the settings applied.</li>
+          <li>Wrote PowerShell for user onboarding, password resets, and account unlocks.</li>
+          <li>Worked the help-desk scenarios and wrote each one up as a ticket: what was reported, what I checked, the change, and how I confirmed it.</li>
+        </ol>
+      </section>
+
+      <section id="skills" aria-labelledby="skills-heading">
+        <h2 id="skills-heading">Skills this lab shows</h2>
+        <ul>
+          <li>Active Directory account work</li>
+          <li>Group Policy</li>
+          <li>PowerShell for onboarding, resets, and unlocks</li>
+          <li>Ticket writing a second person can follow</li>
+          <li>Identity and access management on a Windows domain</li>
+        </ul>
+      </section>
+
+      <section id="security" aria-labelledby="security-heading">
+        <h2 id="security-heading">Security and hardening</h2>
+        <ul>
+          <li>This is a lab domain, not a production directory.</li>
+          <li>Password resets and unlocks are done in the lab and written into the ticket, including how the change was confirmed.</li>
+          <li>Group Policy is the configuration control for the lab clients.</li>
+          <li>Account changes stay inside the lab. No production directory is connected.</li>
+        </ul>
+      </section>
+
+      <section id="evidence" aria-labelledby="evidence-heading">
+        <h2 id="evidence-heading">Evidence</h2>
+        <div class="evidence">
+          <p class="evidence-kicker">Add here</p>
+          <p>Screenshot or command output from this lab: Active Directory, a Group Policy result, a PowerShell onboarding run, or a ticket.</p>
+        </div>
+      </section>
+
+      <section id="repo" aria-labelledby="repo-heading">
+        <h2 id="repo-heading">Repository</h2>
+        <p><a href="https://github.com/CyberZag/windows-domain-helpdesk-lab">https://github.com/CyberZag/windows-domain-helpdesk-lab</a></p>
+      </section>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Zagros Saeedi, North York, Toronto.</p>
+    </div>
+  </footer>
+  <script src="../theme.js"></script>
+</body>
+</html>
