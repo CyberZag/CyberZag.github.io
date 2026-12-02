@@ -44,12 +44,13 @@
     <article class="wrap project">
       <p class="back-link"><a href="../index.html#projects">All projects</a></p>
       <h1>Azure Security Labs</h1>
-      <p class="lede">Home lab. I built three Azure and Microsoft Entra ID labs in Python and KQL. They run in mock mode on fictional data. They have not been run against a production tenant.</p>
+      <p class="disclaimer">Home lab. Fictional organization; no production systems.</p>
+      <p class="lede">I built three Azure and Microsoft Entra ID labs in Python and KQL. They run in mock mode on fictional contoso.com data, with no Azure credentials.</p>
       <p>Repository: <a href="https://github.com/CyberZag/azure-security-labs">github.com/CyberZag/azure-security-labs</a></p>
 
       <section id="problem" aria-labelledby="problem-heading">
         <h2 id="problem-heading">Scenario</h2>
-        <p>I wanted hands-on practice in identity review, detection writing, and activity-log review without using a live directory. The labs use a fictional tenant, contoso.com, and a mock mode so they run with no Azure credentials.</p>
+        <p>The three labs are an Entra ID review, KQL detections for Microsoft Sentinel, and an activity-log review. Mock mode is how they run.</p>
       </section>
 
       <section id="topology" aria-labelledby="topology-heading">
@@ -83,7 +84,7 @@
           <li>Built an Entra ID review in Python. In mock mode it checks accounts without MFA registration, accounts with no sign-in for 90 days, guest accounts that need review, Global Administrator assignments, and service principals with high-privilege Microsoft Graph permissions.</li>
           <li>Wrote KQL detection rules for Microsoft Sentinel and mapped them to the MITRE ATT&amp;CK techniques named in the repository, including T1110 and T1539.</li>
           <li>Built an activity-log review in Python that reads a log for suspicious changes.</li>
-          <li>Ran the tools in mock mode on the fictional data. I have not run them against a production tenant.</li>
+          <li>Ran the tools in mock mode on the fictional data.</li>
         </ol>
         <p>The 90-day figure is the stale-account check inside the lab. It is not a count from a real directory.</p>
       </section>
@@ -102,19 +103,10 @@
       <section id="security" aria-labelledby="security-heading">
         <h2 id="security-heading">Security and hardening</h2>
         <ul>
-          <li>Mock mode and fictional contoso.com identities. No production tenant, no real customer data.</li>
+          <li>Identities in the mock data are contoso.com names.</li>
           <li>The Entra lab treats high-privilege Graph permissions and Global Administrator assignments as items to review.</li>
           <li>A real run, if one were ever authorized, would use an app registration with the least privilege the calls need, and would not store a tenant ID, client ID, client secret, or token in the repository.</li>
-          <li>Findings in mock mode are lab output. They are not a report on a live environment.</li>
-        </ul>
-      </section>
-
-      <section id="evidence" aria-labelledby="evidence-heading">
-        <h2 id="evidence-heading">Evidence</h2>
-        <div class="evidence">
-          <p class="evidence-kicker">Add here</p>
-          <p>Screenshot or command output from a mock run: the Entra review, a KQL detection, or the activity-log review.</p>
-        </div>
+          </ul>
       </section>
 
       <section id="repo" aria-labelledby="repo-heading">

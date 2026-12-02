@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Security Operations Lab | Zagros Saeedi</title>
-  <meta name="description" content="Home lab by Zagros Saeedi: isolated virtual lab for alert triage, automated phishing detections, OSINT, hardening, and incident-response playbooks.">
+  <meta name="description" content="Isolated home lab: Sigma, KQL, and Wazuh detections, a phishing analyzer, an OSINT method, and incident-response playbooks.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f3f0e8" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#141513" media="(prefers-color-scheme: dark)">
@@ -23,7 +23,7 @@
   <a class="skip" href="#content">Skip to content</a>
   <header class="site-header">
     <div class="wrap header-top">
-      <p class="kicker"><a href="../index.html">Zagros Saeedi</a> · North York, Toronto</p>
+      <p class="kicker"><a href="../index.html">Zagros Saeedi</a> · Toronto, Ontario</p>
       <div id="theme-slot"></div>
     </div>
   </header>
@@ -32,10 +32,11 @@
       <ul>
         <li><a href="../index.html">Portfolio</a></li>
         <li><a href="../index.html#projects">Projects</a></li>
-        <li><a href="#problem">Scenario</a></li>
-        <li><a href="#topology">Topology</a></li>
-        <li><a href="#steps">Steps</a></li>
-        <li><a href="#security">Hardening</a></li>
+        <li><a href="#range">Range</a></li>
+        <li><a href="#detections">Detections</a></li>
+        <li><a href="#phishing">Phishing</a></li>
+        <li><a href="#osint">OSINT</a></li>
+        <li><a href="#scenarios">Scenarios</a></li>
         <li><a href="../index.html#contact">Contact</a></li>
       </ul>
     </div>
@@ -44,75 +45,133 @@
     <article class="wrap project">
       <p class="back-link"><a href="../index.html#projects">All projects</a></p>
       <h1>Security Operations Lab</h1>
-      <p class="lede">Home lab. I built an isolated virtual lab and worked through alert triage, automated phishing detections, OSINT, hardening, and incident-response playbooks.</p>
+      <p class="disclaimer">Home lab. Fictional organization; no production systems.</p>
+      <p class="lede">I built an isolated detection range on <code>10.10.10.0/24</code>. I generate activity on systems I own, write Sigma, KQL, and Wazuh rules against it, and harden the hosts I mean to keep.</p>
       <p>Repository: <a href="https://github.com/CyberZag/security-operations-lab">github.com/CyberZag/security-operations-lab</a></p>
 
-      <section id="problem" aria-labelledby="problem-heading">
-        <h2 id="problem-heading">Scenario</h2>
-        <p>The work is the path from an alert to a written decision. I built a lab where I can take an alert, decide what it is, check the related system, and record the next step in a playbook. The lab stays isolated from any network I do not control. It is home-lab work, not a production security operation.</p>
+      <section id="range" aria-labelledby="range-heading">
+        <h2 id="range-heading">Range</h2>
+        <p>The network is host-only. It does not route to the home LAN. The only path toward the internet is an update proxy that stays powered off except during a maintenance window. Kali never gets that path. The forest on this range is <code>lab.example</code>, separate from the warehouse domain.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Host</th><th>Address</th><th>Role</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Host-only interface</td><td>10.10.10.1</td><td>Lab hypervisor NIC</td></tr>
+              <tr><td>LAB-KALI</td><td>10.10.10.10</td><td>Source of lab activity</td></tr>
+              <tr><td>LAB-DC01</td><td>10.10.10.20</td><td>Domain controller</td></tr>
+              <tr><td>LAB-WS01</td><td>10.10.10.30</td><td>Windows workstation</td></tr>
+              <tr><td>LAB-WEB01</td><td>10.10.10.40</td><td>Hardened Linux web server</td></tr>
+              <tr><td>LAB-VULN01</td><td>10.10.10.50</td><td>Separate vulnerable target</td></tr>
+              <tr><td>LAB-SIEM01</td><td>10.10.10.60</td><td>SIEM</td></tr>
+              <tr><td>LAB-PROXY</td><td>10.10.10.254</td><td>Update proxy, off by default</td></tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
-      <section id="topology" aria-labelledby="topology-heading">
-        <h2 id="topology-heading">Topology</h2>
-        <figure class="diagram">
-          <figcaption>Isolated lab. Three virtual machines, kept off other networks.</figcaption>
-          <div class="topo-stack wide">
-            <p class="node"><strong>Attacker VM</strong><span>Isolated. Lab traffic only, so detections have activity to triage.</span></p>
-            <p class="node"><strong>Target</strong><span>System the detections and triage notes refer to.</span></p>
-            <p class="node"><strong>Server</strong><span>Lab server, hardened, with the playbooks written against it.</span></p>
-          </div>
-        </figure>
-        <p>The attacker virtual machine is there so the lab can produce activity for the detections. I do not use it against systems outside this lab.</p>
+      <section id="detections" aria-labelledby="detections-heading">
+        <h2 id="detections-heading">Detection list</h2>
+        <p>Each write-up has a rationale, an ATT&amp;CK mapping, false positives, tuning notes, and a lab test. The rules exist as Sigma, KQL, and Wazuh starters. I do not publish alert counts.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Detection</th><th>ATT&amp;CK</th><th>What it looks at</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Failed logon, brute force, and password spray</td><td>T1110, T1110.001, T1110.003</td><td>4625 and 4771. One account from one host is brute force. Many accounts from one host is a spray.</td></tr>
+              <tr><td>New local admin, privileged domain group, new user</td><td>T1098, T1136.001</td><td>4732 for local Administrators <code>S-1-5-32-544</code>, and domain groups ending in -512, -518, or -519</td></tr>
+              <tr><td>Suspicious PowerShell</td><td>T1059.001</td><td>4104 script block with an encoded-command marker, and a tighter rule that also wants a download or Invoke-Expression</td></tr>
+              <tr><td>Kerberoasting pattern</td><td>T1558.003</td><td>4769 with encryption type 0x17 (RC4) and status 0x0, excluding krbtgt and computer accounts</td></tr>
+              <tr><td>Scheduled task</td><td>T1053.005</td><td>4698, including the task XML when the event has it</td></tr>
+              <tr><td>New service</td><td>T1543.003</td><td>System 7045, with the image path as the field that matters</td></tr>
+              <tr><td>Run and RunOnce</td><td>T1547.001</td><td>Sysmon 13 on <code>CurrentVersion\Run</code> and <code>RunOnce</code></td></tr>
+              <tr><td>Web tokens and scanner names</td><td>T1190, T1595</td><td>Access-log keywords for traversal, SQL-shaped tokens, and scanner user agents</td></tr>
+              <tr><td>Security log cleared</td><td>T1070.001</td><td>1102</td></tr>
+              <tr><td>Phishing signals</td><td>Email rules</td><td><code>email_auth_failure</code> and <code>email_high_band</code> on the parser JSON. Two KQL files target Microsoft 365 <code>EmailEvents</code> and do nothing until that table exists.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
-      <section id="tools" aria-labelledby="tools-heading">
-        <h2 id="tools-heading">Tools and technologies</h2>
-        <ul>
-          <li>An isolated virtual lab with an attacker system, a target, and a server</li>
-          <li>Automated phishing detections I built for the lab</li>
-          <li>OSINT used as part of the lab work</li>
-          <li>Written incident-response playbooks</li>
-        </ul>
+      <section id="phishing" aria-labelledby="phishing-heading">
+        <h2 id="phishing-heading">Phishing analyzer</h2>
+        <p><code>seclab-phish</code> reads an <code>.eml</code> file and writes a JSON report and a text report. It does not fetch URLs unless <code>--enrich</code> is set and an API key is in the environment. Reserved names, including RFC 1918, documentation addresses, and <code>lab.example</code>, are not sent. The text report defangs URLs. The score is a heuristic, capped at 100. Low is below 20, medium is 20 to 49, and high starts at 50.</p>
+        <p>Headers it always extracts: From, Reply-To, Return-Path, Message-ID, Date, Received, Authentication-Results, and Received-SPF. It reads the Received chain from the top and treats the top hop as the one the receiving system added.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Check</th><th>Weight</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>SPF fail, DKIM fail, DMARC fail</td><td>25, 25, and 30</td></tr>
+              <tr><td>softfail or permerror</td><td>10</td></tr>
+              <tr><td>none, neutral, or a missing result</td><td>5</td></tr>
+              <tr><td>temperror</td><td>0, with a note to retry</td></tr>
+              <tr><td>Reply-To on a different domain</td><td>15</td></tr>
+              <tr><td>Return-Path on a different domain</td><td>10. Not enough on its own.</td></tr>
+              <tr><td>Display name contains a watched domain the From header does not use</td><td>Lookalike and identity mismatch</td></tr>
+              <tr><td>Confusable host: digit and letter swaps, a small Cyrillic set, a one-edit label, or the watched name glued to another domain</td><td>Lookalike</td></tr>
+              <tr><td>Raw IP host, punycode host, heuristic TLD, credential-form path, href that does not match the visible host</td><td>20, 15, 10, 10, and 20</td></tr>
+              <tr><td>Executable or script, hidden dangerous extension, macro-enabled Office, disk image, HTML or SVG, archive</td><td>25, 20, 15, 15, 10, and 5</td></tr>
+              <tr><td>Urgency phrase in the subject</td><td>5. Not paged on alone.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Passes add nothing. Enrichment, when asked for, uses an existing VirusTotal report or an existing urlscan result. The tool does not ask urlscan to fetch the URL. Samples in the repository are synthetic: a benign message, a punycode lookalike of <code>lab.example</code>, and a credential lure. The phishing playbook follows NIST phases: hash the <code>.eml</code>, run the parser, read the authentication and link findings, then contain, eradicate, and recover on a mailbox I control.</p>
       </section>
 
-      <section id="steps" aria-labelledby="steps-heading">
-        <h2 id="steps-heading">What the lab covers</h2>
+      <section id="osint" aria-labelledby="osint-heading">
+        <h2 id="osint-heading">OSINT method</h2>
+        <p>The worked example is Northpier Analytics at <code>northpier.example</code>. The name is not real, so public data is not expected. A live result uses the same checklist against a domain I registered. The collection is passive. I do not send exploit traffic, and I do not run a port scan of an address I do not own.</p>
         <ol>
-          <li>Built the isolated virtual lab and separated the attacker, target, and server from networks outside the lab.</li>
-          <li>Hardened the lab systems and recorded the secure configuration.</li>
-          <li>Built automated detections for phishing.</li>
-          <li>Triaged the alerts the lab produced and wrote down the decision for each one I worked.</li>
-          <li>Used open-source information where the lab scenario called for it.</li>
-          <li>Wrote incident-response playbooks that say what to check and what to record.</li>
+          <li>Write one question, the domain, and the date before collecting anything. Stop when the question is answered.</li>
+          <li>Registration: WHOIS or RDAP for registrar, dates, name servers, status codes, and an abuse contact when the record has one. Read a live record only for a domain I own.</li>
+          <li>Certificate transparency: the crt.sh wildcard query. A name means a certificate was issued. It does not mean the host is up.</li>
+          <li>Passive DNS from a source I have access to: record type, value, first seen, and last seen, as that source reports them.</li>
+          <li>Subdomain enumeration with passive sources, pointed at a domain I own. No brute-force wordlist against a domain I do not own. The value is the difference from crt.sh and from my own inventory.</li>
+          <li>Exposed services: Shodan or Censys searches of a domain or address I own, recording IP, port, the product string, and the time of their observation. A product string is a clue, not a vulnerability.</li>
+          <li>Email patterns as a phishing question for a domain I own, recorded in the report template.</li>
         </ol>
       </section>
 
-      <section id="skills" aria-labelledby="skills-heading">
-        <h2 id="skills-heading">Skills this lab shows</h2>
-        <ul>
-          <li>Alert triage</li>
-          <li>Detection engineering for phishing, in a lab</li>
-          <li>OSINT as a lab task</li>
-          <li>Hardening and secure configuration</li>
-          <li>Incident-response documentation</li>
-        </ul>
-      </section>
-
-      <section id="security" aria-labelledby="security-heading">
-        <h2 id="security-heading">Security and hardening</h2>
-        <ul>
-          <li>The attacker, target, and server stay on the isolated lab network.</li>
-          <li>Hardening is applied to the lab systems and written down with the configuration.</li>
-          <li>The playbooks cover how to triage and what to record. They do not describe a production incident.</li>
-          <li>No result counts are listed here. Screenshots and command output belong in the evidence spot below.</li>
-        </ul>
-      </section>
-
-      <section id="evidence" aria-labelledby="evidence-heading">
-        <h2 id="evidence-heading">Evidence</h2>
-        <div class="evidence">
-          <p class="evidence-kicker">Add here</p>
-          <p>Screenshot or command output from this lab: the isolated lab, a detection, a triage note, or a page of a playbook.</p>
+      <section id="scenarios" aria-labelledby="scenarios-heading">
+        <h2 id="scenarios-heading">Scenarios, hardening, and playbooks</h2>
+        <p>Each exercise stays on <code>10.10.10.0/24</code>. The repository does not ship exploit code. Upstream lab guides stay upstream. Playbooks are NIST SP 800-61: compromised account, endpoint, phishing, and web server, plus custody, timeline, and report templates.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Scenario</th><th>Scope</th><th>Hardening and response</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Network recon</td>
+                <td>LAB-KALI against the IP plan only</td>
+                <td>No default route. Host firewalls. LAB-WEB01 listens on 80 and 443, bound to 10.10.10.40. There is no paging rule for any Nmap. The check that matters is Kali talking outside the lab, which the missing route is there to prevent.</td>
+              </tr>
+              <tr>
+                <td>Authentication failures</td>
+                <td>lab.example accounts on LAB-DC01 only</td>
+                <td>Domain lockout, non-admin lab users, NTLMv2 only, LAPS on the workstation, Protected Users for the admin account after a second admin path exists. Rules are the spray, brute-force, and Kerberos pre-auth detections. A locked account follows the compromised-account playbook.</td>
+              </tr>
+              <tr>
+                <td>Web exercise</td>
+                <td>DVWA on 10.10.10.50 only. LAB-WEB01 is not the target.</td>
+                <td>SQL-shaped and traversal tokens are what the web rules look for. The kept server turns off server tokens and directory listing, limits body size, refuses script execution under <code>/uploads/</code>, and uses parameterized queries. The web user cannot use sudo.</td>
+              </tr>
+              <tr>
+                <td>Outdated service</td>
+                <td>One listening service on 10.10.10.50, if that image is in use</td>
+                <td>The vulnerable host is reverted or powered off between exercises. It has no route to the home LAN. LAB-WEB01 and LAB-DC01 stay on the opposite pattern: current packages, a short list of listening ports, and firewall default deny.</td>
+              </tr>
+              <tr>
+                <td>Hardening baseline</td>
+                <td>LAB-DC01, LAB-WS01, and LAB-WEB01. Not applied to LAB-VULN01 if the vulnerable lessons still have to run.</td>
+                <td><code>Get-LabHardeningReport.ps1</code> is read-only. Windows checks include the firewall, SMBv1 off, SMB signing, guest disabled, LM compatibility level 5, WDigest off, script block logging, LLMNR off, and LAPS. Linux checks include key-only SSH, auditd, the nginx vhost, and default deny.</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </section>
 
@@ -123,9 +182,7 @@
     </article>
   </main>
   <footer class="site-footer">
-    <div class="wrap">
-      <p>Zagros Saeedi, North York, Toronto.</p>
-    </div>
+    <div class="wrap"><p>Zagros Saeedi, North York, Toronto.</p></div>
   </footer>
   <script src="../theme.js"></script>
 </body>

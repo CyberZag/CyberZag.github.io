@@ -59,16 +59,14 @@
     <section id="about" class="wrap" aria-labelledby="about-heading">
       <h2 id="about-heading">About</h2>
       <div class="prose">
-        <p>Zagros Saeedi works in security operations and detection, identity and access management, network design and segmentation, Windows and Active Directory administration, and Azure cloud security. The work is built and documented hands-on in home labs.</p>
-        <p>CompTIA A+, Network+, Security+, CySA+, Linux+, and Cloud+. Microsoft Azure Administrator Associate (AZ-104). Honours BSc, York University. NACC Cybersecurity Analyst Diploma, Canadian Business College, completing December 18, 2026.</p>
-        <p>The labs cover detection engineering and alert triage, security automation in PowerShell, Python, and KQL, hardening and secure configuration, Active Directory and Microsoft Entra ID, network segmentation, and incident-response playbooks.</p>
-        <p>Head Coach, F45 Training, Toronto: shift operations, staff training, written escalations, and client-facing customer recovery. Co-owner, Aveena Cosmetic, Toronto: inventory, purchasing, budgeting, supplier follow-up, and staff procedures.</p>
+        <p>I build and secure Windows, network, and cloud environments, with a focus on detection engineering, identity and access management, and network segmentation. My lab work covers the full path from design to response: a segmented warehouse network on pfSense and Cisco IOS, a tiered Active Directory with delegated administration and Group Policy hardening, Azure and Entra ID identity reviews, and an isolated detection range where I write Sigma, KQL, and Wazuh rules against activity I generate, then harden the hosts involved.</p>
+        <p>CompTIA Security+, CySA+, Network+, Linux+, Cloud+, and A+. Microsoft Certified: Azure Administrator Associate (AZ-104). NACC Cybersecurity Analyst Diploma (December 2026). Honours BSc in Kinesiology and Health Science, York University.</p>
+        <p>Before security, I spent nearly four years as Head Coach at F45 Training in Toronto, running shift operations, training staff, and owning escalations, and co-owned Aveena Cosmetic, managing purchasing, inventory, and suppliers. That work shaped how I document, stay calm under pressure, and explain technical problems to non-technical people.</p>
       </div>
     </section>
 
     <section id="certifications" class="wrap" aria-labelledby="certifications-heading">
       <h2 id="certifications-heading">Certifications</h2>
-      <p class="section-note">Each of these is passed.</p>
       <ul class="cert-list">
         <li>CompTIA A+</li>
         <li>CompTIA Network+</li>
@@ -87,7 +85,7 @@
         <li>
           <article class="card">
             <h3><a href="projects/security-operations-lab.html">Security Operations Lab</a></h3>
-            <p>Built an isolated virtual lab for alert triage, automated phishing detections, OSINT, hardening, and incident-response playbooks.</p>
+            <p>Built an isolated detection range: Sigma, KQL, and Wazuh rules, a phishing analyzer, an OSINT method, and incident-response playbooks.</p>
             <p><a href="projects/security-operations-lab.html">Read the lab write-up</a></p>
             <p class="repo"><a href="https://github.com/CyberZag/security-operations-lab">github.com/CyberZag/security-operations-lab</a></p>
           </article>
@@ -111,17 +109,25 @@
         <li>
           <article class="card">
             <h3><a href="projects/warehouse-network-lab.html">Small Warehouse Network Lab</a></h3>
-            <p>Designed and configured a small warehouse network: switches, routers, VLAN segmentation, IP ranges, a directory server, and a firewall.</p>
+            <p>Designed a warehouse network on pfSense and Cisco IOS: office, floor, docks, and a server room, with a VLAN table, deny-by-default rules, and switch hardening.</p>
             <p><a href="projects/warehouse-network-lab.html">Read the lab write-up</a></p>
-            <p class="repo"><a href="https://github.com/CyberZag/small-office-network-lab">github.com/CyberZag/small-office-network-lab</a></p>
+            <p class="repo"><a href="https://github.com/CyberZag/warehouse-network-lab">github.com/CyberZag/warehouse-network-lab</a></p>
           </article>
         </li>
         <li>
           <article class="card">
             <h3><a href="projects/trading-account-security-monitor.html">Trading Account Security Monitor</a></h3>
-            <p>Built a Python lab that runs five account-security detections on synthetic data, writes case notes, and shows them in a Streamlit dashboard. Not a live monitor, and separate from my trading.</p>
+            <p>Built a Python lab that runs five account-security detections on synthetic data, writes case notes, and shows them in a Streamlit dashboard. Separate from my own trading.</p>
             <p><a href="projects/trading-account-security-monitor.html">Read the lab write-up</a></p>
             <p class="repo"><a href="https://github.com/CyberZag/trading-account-security-monitor">github.com/CyberZag/trading-account-security-monitor</a></p>
+          </article>
+        </li>
+        <li>
+          <article class="card">
+            <h3><a href="projects/enterprise-security-architecture.html">Enterprise Security Architecture</a></h3>
+            <p>Designed an end-to-end security architecture for a warehouse and small data center: segmentation, firewall and IPS policy, SIEM, EDR and SOAR, IAM, data protection, and physical, logical, and operational controls.</p>
+            <p><a href="projects/enterprise-security-architecture.html">Read the lab write-up</a></p>
+            <p class="repo"><a href="https://github.com/CyberZag/enterprise-security-architecture">github.com/CyberZag/enterprise-security-architecture</a></p>
           </article>
         </li>
       </ul>
@@ -129,64 +135,52 @@
 
     <section id="skills" class="wrap" aria-labelledby="skills-heading">
       <h2 id="skills-heading">Skills</h2>
-      <p class="section-note">Lab experience from the home labs above.</p>
       <div class="skill-grid">
+        <section aria-labelledby="skill-detection">
+          <h3 id="skill-detection">Detection and response <span class="lab-tag">Lab</span></h3>
+          <ul>
+            <li>Alert triage</li>
+            <li>Sigma</li>
+            <li>KQL</li>
+            <li>Wazuh</li>
+            <li>Microsoft Sentinel (KQL rules, lab)</li>
+            <li>Greenbone vulnerability scans</li>
+          </ul>
+        </section>
         <section aria-labelledby="skill-identity">
-          <h3 id="skill-identity">Identity and access <span class="lab-tag">Lab</span></h3>
+          <h3 id="skill-identity">Identity <span class="lab-tag">Lab</span></h3>
           <ul>
             <li>Windows</li>
             <li>Active Directory</li>
             <li>Group Policy</li>
+            <li>Delegated administration</li>
             <li>NTFS permissions</li>
             <li>Microsoft Entra ID</li>
           </ul>
         </section>
-        <section aria-labelledby="skill-automation">
-          <h3 id="skill-automation">Detection and automation <span class="lab-tag">Lab</span></h3>
+        <section aria-labelledby="skill-network">
+          <h3 id="skill-network">Network security <span class="lab-tag">Lab</span></h3>
           <ul>
-            <li>Alert triage</li>
-            <li>Python</li>
-            <li>KQL</li>
-            <li>PowerShell</li>
-          </ul>
-        </section>
-        <section aria-labelledby="skill-networking">
-          <h3 id="skill-networking">Networking <span class="lab-tag">Lab</span></h3>
-          <ul>
+            <li>Network segmentation</li>
+            <li>VLANs and trunks</li>
             <li>DNS</li>
             <li>DHCP</li>
-            <li>VLANs</li>
-            <li>Trunks</li>
-            <li>Remote-access VPN</li>
-            <li>Cisco IOS</li>
             <li>pfSense</li>
+            <li>Cisco IOS</li>
+            <li>Remote-access VPN</li>
             <li>Wireshark</li>
             <li>Nmap</li>
           </ul>
         </section>
-        <section aria-labelledby="skill-scans">
-          <h3 id="skill-scans">Vulnerability scans <span class="lab-tag">Lab</span></h3>
+        <section aria-labelledby="skill-platforms">
+          <h3 id="skill-platforms">Automation and platforms <span class="lab-tag">Lab</span></h3>
           <ul>
-            <li>Greenbone vulnerability scans</li>
-          </ul>
-        </section>
-        <section aria-labelledby="skill-linux">
-          <h3 id="skill-linux">Linux <span class="lab-tag">Lab</span></h3>
-          <ul>
-            <li>Linux users</li>
-            <li>Linux permissions</li>
-            <li>systemd</li>
-            <li>SELinux</li>
-            <li>OpenSSL</li>
+            <li>Python</li>
+            <li>PowerShell</li>
             <li>Bash</li>
             <li>Git</li>
-          </ul>
-        </section>
-        <section aria-labelledby="skill-cloud">
-          <h3 id="skill-cloud">Cloud <span class="lab-tag">Lab</span></h3>
-          <ul>
-            <li>Azure lab resources</li>
-            <li>Microsoft Sentinel</li>
+            <li>Linux users, permissions, systemd, SELinux, OpenSSL</li>
+            <li>Azure</li>
             <li>AWS lab resources</li>
           </ul>
         </section>
@@ -195,7 +189,6 @@
 
     <section id="experience" class="wrap" aria-labelledby="experience-heading">
       <h2 id="experience-heading">Experience</h2>
-      <p class="section-note">Paid work.</p>
 
       <article class="role">
         <p class="when"><time datetime="2024-02">February 2024</time> to present</p>
@@ -203,9 +196,7 @@
           <h3>Independent Trader</h3>
           <p class="where">Self-employed, Toronto</p>
           <ul>
-            <li>Backtesting</li>
-            <li>A written decision log</li>
-            <li>Hard risk limits</li>
+            <li>Manage a self-directed trading account under written risk limits; backtest strategies and keep a decision log.</li>
           </ul>
         </div>
       </article>
@@ -216,11 +207,9 @@
           <h3>Head Coach</h3>
           <p class="where">F45 Training, Toronto</p>
           <ul>
-            <li>Shift operations</li>
-            <li>Safety</li>
-            <li>Staff training</li>
-            <li>Written escalations</li>
-            <li>Customer recovery</li>
+            <li>Ran daily shift operations and floor safety; owned escalations and written reports to management.</li>
+            <li>Trained and onboarded new staff.</li>
+            <li>Resolved client escalations in person and documented outcomes.</li>
           </ul>
         </div>
       </article>
@@ -231,11 +220,7 @@
           <h3>Co-owner</h3>
           <p class="where">Aveena Cosmetic, Toronto</p>
           <ul>
-            <li>Inventory</li>
-            <li>Purchasing</li>
-            <li>Budgeting</li>
-            <li>Supplier follow-up</li>
-            <li>Staff procedures</li>
+            <li>Managed inventory, purchasing, budgeting, and supplier relationships; wrote staff procedures.</li>
           </ul>
         </div>
       </article>

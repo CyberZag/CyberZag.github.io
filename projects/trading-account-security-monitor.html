@@ -44,8 +44,9 @@
     <article class="wrap project">
       <p class="back-link"><a href="../index.html#projects">All projects</a></p>
       <h1>Trading Account Security Monitor</h1>
-      <p class="lede">Home lab. I built a Python lab that runs five account-security detections over fabricated sign-in, authentication, order, and account-change events, groups the alerts into cases, and shows them on a Streamlit dashboard.</p>
-      <p>This lab is not my trading. I trade my own account separately, and that work is backtesting, a written decision log, and hard risk limits. This project does not connect to a broker or to any live account. It is not a live monitor and it is not a trading product.</p>
+      <p class="disclaimer">Home lab. Fictional organization; no production systems.</p>
+      <p class="lede">I built a Python lab that runs five account-security detections over fabricated sign-in, authentication, order, and account-change events, groups the alerts into cases, and shows them on a Streamlit dashboard.</p>
+      <p>This lab is separate from my own trading. My trading is a self-directed account, backtests, and a decision log. The lab does not connect to a broker.</p>
       <p>Repository: <a href="https://github.com/CyberZag/trading-account-security-monitor">github.com/CyberZag/trading-account-security-monitor</a></p>
 
       <section id="problem" aria-labelledby="problem-heading">
@@ -57,7 +58,7 @@
       <section id="topology" aria-labelledby="topology-heading">
         <h2 id="topology-heading">Pipeline</h2>
         <figure class="diagram">
-          <figcaption>Synthetic data only. Nothing in this path connects to a broker.</figcaption>
+          <figcaption>Seeded synthetic events, then the five rules, cases, notes, and the dashboard.</figcaption>
           <div class="topo">
             <p class="node"><strong>Generator</strong><span>Seeded synthetic events</span></p>
             <p class="node"><strong>Five rules</strong><span>Account-security detections</span></p>
@@ -104,20 +105,11 @@
       <section id="security" aria-labelledby="security-heading">
         <h2 id="security-heading">Security and limits</h2>
         <ul>
-          <li>Every event is synthetic. The lab does not connect to a broker, a live account, or a real customer.</li>
+          <li>Every event is synthetic.</li>
           <li>Case notes recommend a next check in text. The program does not lock an account, disable a key, or send a response.</li>
           <li>The distance rule uses coordinates on the synthetic event. It does not geolocate IP addresses, and it does not detect a VPN or a proxy.</li>
           <li>Thresholds are the lab defaults in the code. They are starting values on synthetic data.</li>
         </ul>
-      </section>
-
-      <section id="evidence" aria-labelledby="evidence-heading">
-        <h2 id="evidence-heading">Evidence</h2>
-        <p>The repository already holds demo screenshots and a pipeline log under <a href="https://github.com/CyberZag/trading-account-security-monitor/tree/main/evidence">evidence/</a>. Paste one of those here if it should also sit on this page.</p>
-        <div class="evidence">
-          <p class="evidence-kicker">Add here</p>
-          <p>Screenshot of the dashboard or the pipeline log.</p>
-        </div>
       </section>
 
       <section id="repo" aria-labelledby="repo-heading">

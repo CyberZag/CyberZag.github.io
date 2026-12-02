@@ -655,3 +655,42 @@ a {
     border: 1px solid CanvasText;
   }
 }
+
+.disclaimer {
+  margin: 0.35rem 0 1rem;
+  font-weight: 650;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 0.5rem 0 1rem;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.95rem;
+}
+
+th,
+td {
+  border-bottom: 1px solid var(--line);
+  padding: 0.45rem 0.55rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  font-weight: 650;
+}
+
+.diagram-text {
+  overflow-x: auto;
+  margin: 0.5rem 0 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
