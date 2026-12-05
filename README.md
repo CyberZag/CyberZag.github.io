@@ -14,4 +14,4 @@ Open `index.html` in a browser to view it locally.
   - Azure Security Labs
   - Windows Domain Help-Desk Lab
   - Small Warehouse Network Lab
-  - Trading Account Security Monitor (a Python lab on synthetic data, separate from my own trading)
+  - Account Security Detections Lab (a Python lab on synthetic data, separate from my own trading)
