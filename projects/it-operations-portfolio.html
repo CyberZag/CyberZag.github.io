@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IT Operations Portfolio | Zagros Saeedi</title>
+  <meta name="description" content="Five IT operations labs on synthetic data: help-desk automation in Python and PowerShell, Bash user provisioning, a KQL ITSM workbook, an Excel service-desk report, and vulnerability triage.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f3f0e8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141513" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231a3d52'/%3E%3Cpath d='M7 9h18M7 23h18M23 9 9 23' stroke='%23f3f0e8' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-top">
+      <p class="kicker"><a href="../index.html">Zagros Saeedi</a> · Toronto, Ontario</p>
+      <div id="theme-slot"></div>
+    </div>
+  </header>
+  <nav class="site-nav" aria-label="Page sections">
+    <div class="wrap">
+      <ul>
+        <li><a href="../index.html">Portfolio</a></li>
+        <li><a href="../index.html#projects">Projects</a></li>
+        <li><a href="#automation">Automation</a></li>
+        <li><a href="#linux">Linux</a></li>
+        <li><a href="#workbook">Workbook</a></li>
+        <li><a href="#excel">Excel</a></li>
+        <li><a href="#vuln">Triage</a></li>
+        <li><a href="../index.html#contact">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+  <main id="content">
+    <article class="wrap project">
+      <p class="back-link"><a href="../index.html#projects">All projects</a></p>
+      <h1>IT Operations Portfolio</h1>
+      <p class="disclaimer">Lab work on synthetic or sample data. No real organization, user, or network.</p>
+      <p class="lede">Five labs covering the daily work of an IT operations and service desk team: account administration, scripting, ITSM reporting, Excel dashboards, and vulnerability triage. Each one runs, is tested, and shows its real output, its limits, and how to reproduce it.</p>
+      <p>Repository: <a href="https://github.com/CyberZag/it-operations-portfolio">github.com/CyberZag/it-operations-portfolio</a></p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Lab</th><th>Built with</th><th>Verified by</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Help-desk automation</td><td>Python, PowerShell, Pester</td><td>10 pytest and 6 Pester tests pass; both versions produce the same 42 accounts</td></tr>
+            <tr><td>Linux user provisioning</td><td>Bash, shadow-utils</td><td>17 of 17 sandbox checks pass; ShellCheck clean</td></tr>
+            <tr><td>ITSM workbook</td><td>KQL, Azure Workbooks</td><td>All 6 queries pass the Kusto parser and semantic check</td></tr>
+            <tr><td>Excel service-desk report</td><td>openpyxl, Excel formulas</td><td>92 of 92 summary cells match an independent calculation</td></tr>
+            <tr><td>Vulnerability triage</td><td>Python, NVD, EPSS, CISA KEV</td><td>4 tests pass; dated public threat-data snapshot</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section id="automation" aria-labelledby="automation-heading">
+        <h2 id="automation-heading">Help-desk automation</h2>
+        <p>A new-hire CSV goes in. Each row is validated, given a username by one rule with collision handling, placed in the department OU, added to its role groups, and set to change its password at next logon. A queue of reset and unlock tickets is decided by rule: unlock, reset, no action, or escalate (disabled, privileged, or unknown accounts). The same job is written in Python and in PowerShell with <code>-WhatIf</code>. Re-running a file creates nothing new, and no password reaches any output file; a test checks both.</p>
+        <p>Sample run: 37 created, 1 skipped as existing, 4 rejected with reasons, 6 tickets decided. The benchmark is measured: 500 hires in a median 0.075 seconds on the build machine. The manual comparison is labelled as an estimate.</p>
+        <p><a href="https://github.com/CyberZag/it-operations-portfolio/tree/main/01-helpdesk-automation">Lab 01 on GitHub</a></p>
+      </section>
+
+      <section id="linux" aria-labelledby="linux-heading">
+        <h2 id="linux-heading">Linux user provisioning</h2>
+        <p>A Bash script creates users and groups from a CSV. It validates every row before changing anything, creates missing groups, forces a password change at first login with <code>chage -d 0</code>, grants sudo only when the row asks for it, writes temporary passwords only to a mode 600 file, and supports a dry run. A second run changes nothing, and a later CSV adds groups to existing users, so the same script handles change requests.</p>
+        <p><a href="https://github.com/CyberZag/it-operations-portfolio/tree/main/02-linux-user-provisioning">Lab 02 on GitHub</a></p>
+      </section>
+
+      <section id="workbook" aria-labelledby="workbook-heading">
+        <h2 id="workbook-heading">ITSM workbook for Sentinel and Azure Monitor</h2>
+        <p>Four panels in KQL: SLA compliance by priority, mean time to acknowledge, mean time to resolve against target, and volume and backlog. Each query carries its sample tickets in a <code>datatable()</code>, so it runs as-is in any Log Analytics workspace. The workbook JSON imports through the Advanced Editor. Expected results are computed separately, so a run can be checked.</p>
+        <p><a href="https://github.com/CyberZag/it-operations-portfolio/tree/main/03-sentinel-itsm-workbook">Lab 03 on GitHub</a></p>
+      </section>
+
+      <section id="excel" aria-labelledby="excel-heading">
+        <h2 id="excel-heading">Excel service-desk report</h2>
+        <p>The workbook covers 500 synthetic tickets. The ticket table uses XLOOKUP for SLA targets and INDEX/MATCH for teams, with breach flags. Summaries by priority, category, technician, and week are built with COUNTIFS and AVERAGEIFS. A one-page dashboard sits on top, and a written insight report goes with it. The analysis compares like with like: one queue's average resolution time looked normal while its breach rate was double, because the average mixed priorities. The patterns were planted in the generator, and the write-up says so.</p>
+        <p><a href="https://github.com/CyberZag/it-operations-portfolio/tree/main/04-excel-ticket-report">Lab 04 on GitHub</a></p>
+      </section>
+
+      <section id="vuln" aria-labelledby="vuln-heading">
+        <h2 id="vuln-heading">Vulnerability triage</h2>
+        <p>The methodology runs from a Greenbone / OpenVAS scan to verified closure. Findings are ranked on CVSS, EPSS, the CISA Known Exploited Vulnerabilities list, and how critical and exposed the asset is. The script assigns due dates, groups fix campaigns, and writes a ticket import file. Every ticket names its verification rescan. The sample uses real public CVEs on fictional lab hosts and is not a scan of any network. Blank templates are included for documenting my own lab scans.</p>
+        <p><a href="https://github.com/CyberZag/it-operations-portfolio/tree/main/05-vulnerability-triage">Lab 05 on GitHub</a></p>
+      </section>
+
+      <section id="repo" aria-labelledby="repo-heading">
+        <h2 id="repo-heading">Repository</h2>
+        <p><a href="https://github.com/CyberZag/it-operations-portfolio">https://github.com/CyberZag/it-operations-portfolio</a></p>
+      </section>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap"><p>Zagros Saeedi, North York, Toronto.</p></div>
+  </footer>
+  <script src="../theme.js"></script>
+</body>
+</html>
